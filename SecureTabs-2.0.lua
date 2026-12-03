@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with SecureTabs. If not, see <http://www.gnu.org/licenses/>.
 --]]
 
-local Lib, old = LibStub:NewLibrary('SecureTabs-2.0', 17)
+local Lib, old = LibStub:NewLibrary('SecureTabs-2.0', 18)
 if not Lib then
 	return
 elseif not old then
@@ -34,8 +34,8 @@ Lib.template = (WOW_PROJECT_ID == WOW_PROJECT_MAINLINE or WOW_PROJECT_ID == 18) 
 --[[ Main API ]]--
 
 function Lib:Add(panel, frame, label)
-	local secureTabs = self.tabs[panel] or {}
 	local container = self:GetContainer(panel)
+	local secureTabs = self.tabs[container] or {}
 	local id = #secureTabs
 
 	local tab = CreateFrame('Button', '$parentSecureTab' .. id, panel, self.template)
@@ -51,14 +51,14 @@ function Lib:Add(panel, frame, label)
 		tab:SetFrameLevel(panel:GetFrameLevel() + 610)
 	end
 
-	local cover = self.covers[panel] or CreateFrame('Button', '$parentCoverTab', panel, self.template)
-	cover:SetScript('OnShow', function() self:Reposition(panel) end)
+	local cover = self.covers[container] or CreateFrame('Button', '$parentCoverTab', panel, self.template)
+	cover:SetScript('OnShow', function() self:Reposition(container) end)
 	cover:SetScript('OnClick', function() self:Update(panel) end)
 	PanelTemplates_DeselectTab(cover)
 
-	self.tabs[panel] = secureTabs
-	self.covers[panel] = cover
-	self:Reposition(panel)
+	self.tabs[container] = secureTabs
+	self.covers[container] = cover
+	self:Reposition(container)
 	return tab
 end
 
@@ -70,7 +70,8 @@ end
 --[[ Advanced Methods ]]--
 
 function Lib:Update(panel, selection)
-	local secureTabs = self.tabs[panel]
+	local container = self:GetContainer(panel)
+	local secureTabs = self.tabs[container]
 	if not secureTabs then
 		return
 	end
@@ -95,7 +96,7 @@ function Lib:Update(panel, selection)
 				frame:SetParent(panel)
 				frame:EnableMouse(true)
 				frame:SetAllPoints(true)
-				frame:SetFrameLevel(panel:GetFrameLevel() + 600)
+				frame:SetFrameLevel(panel:GetFrameLevel() + 610)
 
 				if frame.CloseButton and panel.CloseButton then
 					panel.CloseButton:SetFrameLevel(frame.CloseButton:GetFrameLevel() + 10)
@@ -106,9 +107,8 @@ function Lib:Update(panel, selection)
 		(tab == selection and PanelTemplates_SelectTab or PanelTemplates_DeselectTab)(tab)
 	end
 
-	local container = self:GetContainer(panel)
 	if container.selectedTab then
-		local cover = self.covers[panel]
+		local cover = self.covers[container]
 		local tab = self:GetTab(container, container.selectedTab)
 
 		local name = tab:GetName()
@@ -132,10 +132,8 @@ function Lib:Update(panel, selection)
 	PlaySound(SOUNDKIT.IG_CHARACTER_INFO_TAB)
 end
 
-function Lib:Reposition(panel)
-	local container = self:GetContainer(panel)
+function Lib:Reposition(container)
 	local native
-
 	for i = container.numTabs, 1, -1 do
 		local tab = self:GetTab(container, i)
 		if tab:IsShown() then
@@ -144,7 +142,7 @@ function Lib:Reposition(panel)
 		end
 	end
 
-	local secureTabs = self.tabs[panel]
+	local secureTabs = self.tabs[container]
 	for id, tab in ipairs(secureTabs) do
 		tab:SetPoint('LEFT', id > 0 and secureTabs[id-1] or native, 'RIGHT', Lib.template == 'PanelTabButtonTemplate' and 3 or -16, 0)
 	end
