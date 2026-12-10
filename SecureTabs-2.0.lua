@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with SecureTabs. If not, see <http://www.gnu.org/licenses/>.
 --]]
 
-local Lib, old = LibStub:NewLibrary('SecureTabs-2.0', 18)
+local Lib, old = LibStub:NewLibrary('SecureTabs-2.0', 19)
 if not Lib then
 	return
 elseif not old then
@@ -96,11 +96,15 @@ function Lib:Update(panel, selection)
 				frame:SetParent(panel)
 				frame:EnableMouse(true)
 				frame:SetAllPoints(true)
-				frame:SetFrameLevel(panel:GetFrameLevel() + 610)
+				frame:Raise()
 
 				if frame.CloseButton and panel.CloseButton then
-					panel.CloseButton:SetFrameLevel(frame.CloseButton:GetFrameLevel() + 10)
+					tab.closeLevel = tab.closeLevel or frame.CloseButton:GetFrameLevel()
+					panel.CloseButton:SetFrameLevel(tab.closeLevel + 10)
 				end
+			elseif tab.closeLevel then
+				panel.CloseButton:SetFrameLevel(tab.closeLevel)
+				tab.closeLevel = nil
 			end
 		end
 
